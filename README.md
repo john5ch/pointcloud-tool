@@ -1,11 +1,11 @@
 **English** | [Deutsch](README.de.md)
 
-# Punktwolken-Prüfer (Point Cloud Inspector)
+# Pointcloud Tool (*Punktwolken-Tool*)
 
-An offline, browser-based quality inspection tool for terrestrial laser scanning point clouds (**E57**, **Leica LGSX**) ranging from **10 to 80 GB** in Microsoft Edge (Chromium) — packaged as a **single self-contained HTML file** with zero external libraries, no build step, and no installation.
+An offline, browser-based quality inspection tool for terrestrial laser scanning point clouds (**E57**, **LGSX**) ranging from **10 to 80 GB** in Microsoft Edge (Chromium) — packaged as a **single self-contained HTML file** with zero external libraries, no build step, and no installation.
 
 **Status:** Version **0.9 beta** (December 2026) · **License:** [GNU GPL v3.0](LICENSE) (`GPL-3.0-or-later`)  
-> **UI Language Notice:** The application UI, PDF reports, and in-app manual (<kbd>F1</kbd> / *„Anleitung“*) are currently in **German**.
+> **UI Language:** Built-in live language toggle (**DE | EN**) at the top of the sidebar (or `?lang=en` / `?lang=de`) — covers all UI controls, tooltips, worker messages, exports, PDF reports, and the in-app manual (<kbd>F1</kbd>).
 
 ---
 
@@ -20,17 +20,17 @@ An offline, browser-based quality inspection tool for terrestrial laser scanning
 - [5. Implemented Inspection Methods](#5-implemented-inspection-methods)
 - [6. Known Limitations & Roadmap](#6-known-limitations--roadmap)
 - [7. Development Notes](#7-development-notes)
-- [License & Trademarks](#license--trademarks)
+- [License](#license)
 
 ---
 
 ## Quick Start for Users
 
 1. Download [`pointcloud-tool.html`](pointcloud-tool.html) and open it directly in **Microsoft Edge** (or a Chromium-based browser) via double-click.
-2. Under **Laden → Gespeicherte Projekte** (*Load → Saved Projects*), choose a cache location:
-   - **„Ordner wählen …“** (*Choose folder…*) on a fast SSD for real-world projects (10–80 GB; working cache requires roughly 30–72 GB).
-   - **„Browser-intern“** (OPFS) for small test datasets only.
-3. Under **Laden → E57 laden** or **LGSX laden**, select your scan files or drag & drop them onto the window. Once imported into the LOD octree cache, reopening the project is instant.
+2. Under **Load → Saved projects** (*Laden → Gespeicherte Projekte*), choose a cache location:
+   - **Choose folder …** on a fast SSD for real-world projects (10–80 GB; working cache requires roughly 30–72 GB).
+   - **Browser storage** (OPFS) for small test datasets only.
+3. Under **Load → Load E57** or **Load LGSX**, select your scan files or drag & drop them onto the window. Once imported into the LOD octree cache, reopening the project is instant.
 
 > All processing happens locally on your machine. Input files (`.e57`, `.lgsx`) are opened read-only and are never modified.
 
@@ -38,7 +38,7 @@ An offline, browser-based quality inspection tool for terrestrial laser scanning
 
 ## Key Features
 
-- **Data Loading:** Custom E57 reader (Bitpack, CRC-32C, RFC 8878 zstd decompression, single or multi-file scans) and direct Leica LGSX import (points, SQLite project database, station poses, cloud-to-cloud links, control points, cube panoramas, embedded Cyclone PDF report).
+- **Data Loading:** Custom E57 reader (Bitpack, CRC-32C, RFC 8878 zstd decompression, single or multi-file scans) and direct LGSX import (points, SQLite project database, station poses, cloud-to-cloud links, control points, cube panoramas, embedded PDF registration report).
 - **3D Visualization & Measurement:** WebGL2 priority LOD renderer (RGB, Intensity, Elevation, Scan/Station, Point Spacing Heatmap, Model Deviation), height clipping, per-station radius cropping, and 3D/2D measurements (Point, Distance, Polyline, Area).
 - **Quality Checks:**
   - **Point Density:** Estimated point spacing per point, distribution histogram, and polygonal/rectangular region analysis.
@@ -166,7 +166,7 @@ edit_<id>.bin         undo buffer for point cloud edits
 reg_vox.bin           voxel visualization data for registration check
 report_shot_*.jpg     viewport screenshots for the PDF report
 note_*.jpg            screenshots for inspection notes
-(LGSX)                cube panorama JPEGs and Cyclone PDF report (if imported)
+(LGSX)                cube panorama JPEGs and registration PDF report (if imported)
 exporte/              staging folder for OPFS exports
 ```
 
@@ -181,7 +181,7 @@ These algorithms reflect development assumptions rather than formal standards:
 | Point spacing | Estimated from point counts in 3×3×3 neighbor cells (6 cm cell size; 24/96 cm in sparse areas), not an exact k-NN search. |
 | Density traffic light | Green: ≥ 95% of points ≤ target spacing; yellow: ≥ 80%; otherwise red. |
 | Registration check | PCA plane per voxel & scan; compares co-planar neighbor scans; 95th percentile of \|d\| as "2σ" per scan pair; robust 6-DOF adjustment. Slab thickness 2σ per voxel; kurtosis < 1.6 flags double walls. |
-| LGSX metrics | Extracted 1:1 from the Cyclone project SQLite database. |
+| LGSX metrics | Extracted 1:1 from the LGSX project SQLite database. |
 | Model comparison | Exact point-to-triangle distance; summary metrics sampled up to 4M points; green ≤ tolerance, yellow ≤ 2× tolerance. |
 | Control points (Surface) | ΔZ = median of densest elevation cluster within search radius r; < 3 points marked "unsicher" (uncertain). |
 | Control points (Point) | Manual click on target (7 px pick radius) → ΔX, ΔY, ΔZ, horizontal position error. |
@@ -200,22 +200,19 @@ These algorithms reflect development assumptions rather than formal standards:
   - Station coordinate list appendix
   - Comparison against a previous inspection of the same delivery
   - Coordinate transformation support for control points
-  - English UI localization
 
 ---
 
 ## 7. Development Notes
 
-- `pointcloud-tool.html` is ~540 KB; navigate directly via `// ====` and `// ----` section markers.
+- `pointcloud-tool.html` is ~570 KB; navigate directly via `// ====` and `// ----` section markers.
 - Test every change in Edge via the local HTTP server (`?url=`) and check DevTools console for errors.
-- Keep `<div id="help">` (the in-app manual) up to date whenever features change.
-- Update `TOOL_VERSION` and the sidebar header subtitle for releases; only change `APP_VERSION` (E57 writer) and `CACHE_FORMAT` when genuinely required.
+- Keep `<div id="help">` and `HELP_EN` / `I18N_EN` up to date whenever features change.
+- Update `TOOL_VERSION` and the sidebar header subtitle (DE + `I18N_EN.appSub`) for releases; only change `APP_VERSION` (E57 writer) and `CACHE_FORMAT` when genuinely required.
 
 ---
 
-## License & Trademarks
+## License
 
 This project is licensed under the **GNU General Public License v3.0 (GPL-3.0-or-later)** — see [`LICENSE`](LICENSE).  
 Provided "AS IS" without warranty of any kind.
-
-**Trademark Notice:** *Leica*, *Cyclone REGISTER 360*, and *LGSX* are trademarks or formats of Leica Geosystems. This project is an independent open-source tool and is not affiliated with Leica Geosystems.

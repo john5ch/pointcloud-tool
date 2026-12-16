@@ -1,11 +1,11 @@
 **Deutsch** | [English](README.md)
 
-# Punktwolken-Prüfer
+# Punktwolken-Tool
 
-Offline-Werkzeug zum Prüfen terrestrischer Laserscan-Punktwolken (**E57**, **Leica LGSX**) von **10–80 GB** direkt im Browser (Microsoft Edge / Chromium) – als **eine einzige HTML-Datei** ohne Installation, Build-Schritt oder externe Bibliotheken.
+Offline-Werkzeug zum Prüfen terrestrischer Laserscan-Punktwolken (**E57**, **LGSX**) von **10–80 GB** direkt im Browser (Microsoft Edge / Chromium) – als **eine einzige HTML-Datei** ohne Installation, Build-Schritt oder externe Bibliotheken.
 
 **Stand:** Version **0.9 beta** (Dezember 2026) · **Lizenz:** [GNU GPL v3.0](LICENSE) (`GPL-3.0-or-later`)  
-**Bedienungsanleitung:** Direkt im Werkzeug über den Knopf **„Anleitung“** oben rechts oder <kbd>F1</kbd> (`<div id="help">` in `pointcloud-tool.html`).
+**Sprache & Anleitung:** Integrierte Umschaltung **DE | EN** oben in der Seitenleiste (oder `?lang=de` / `?lang=en`) für die gesamte Oberfläche, Meldungen, Exporte, PDF-Berichte und die integrierte Anleitung (**„Anleitung“** / <kbd>F1</kbd>).
 
 ---
 
@@ -38,7 +38,7 @@ Offline-Werkzeug zum Prüfen terrestrischer Laserscan-Punktwolken (**E57**, **Le
 
 ## Funktionsumfang
 
-- **Laden:** E57-Import (inkl. mehrerer Einzelscans, eigene Bitpack-/CRC-32C- und RFC-8878-zstd-Implementierung) sowie direkter Leica-LGSX-Import (Punkte, SQLite-Projektdatenbank, Standpunkte, Verknüpfungen, Festpunkte, Würfel-Panoramen, Cyclone-Bericht).
+- **Laden:** E57-Import (inkl. mehrerer Einzelscans, eigene Bitpack-/CRC-32C- und RFC-8878-zstd-Implementierung) sowie direkter LGSX-Import (Punkte, SQLite-Projektdatenbank, Standpunkte, Verknüpfungen, Festpunkte, Würfel-Panoramen, eingebetteter Registrierungsbericht).
 - **Ansehen:** WebGL2-LOD-Renderer (RGB, Intensität, Höhe, Scan/Standort, Punktabstand-Heatmap, Modellabweichung), Höhenschnitt, Scan-Verwaltung, Radius-Zuschnitt um den Standort, 3D-/2D-Messen (Punkt, Strecke, Polylinie, Fläche).
 - **Prüfen:**
   - **Punktdichte:** Geschätzter Punktabstand je Punkt, Histogramm und Auswahlbereich (Polygon/Rechteck).
@@ -168,7 +168,7 @@ edit_<id>.bin         Rückgängig-Daten einer Bearbeitung
 reg_vox.bin           Voxel der Registrierungsprüfung (Anzeige)
 report_shot_*.jpg     Ansichten für den Prüfbericht
 note_*.jpg            Bilder der Prüfvermerke
-(LGSX)                Panorama-Würfelbilder und Cyclone-PDF, falls übernommen
+(LGSX)                Panorama-Würfelbilder und Registrierungs-PDF, falls übernommen
 exporte/              (im Speicher-Wurzelordner) Zwischenablage für Exporte im OPFS
 ```
 
@@ -232,7 +232,7 @@ Diese Punkte sind Annahmen der Entwicklung, keine Normvorgaben:
 | Punktabstand je Punkt | Geschätzt aus der Punktzahl in 3×3×3-Nachbarzellen (Zellgröße 6 cm, in dünnen Bereichen 24/96 cm). Kein echter Nächster-Nachbar-Abstand. |
 | Ampel Punktdichte | grün ≥ 95 % der Punkte ≤ Soll-Abstand, gelb ≥ 80 %, sonst rot |
 | Registrierungsprüfung | Ebene je Voxel und Scan (PCA), Vergleich benachbarter Scans; je Scanpaar 95-%-Wert \|d\| als „2σ“; robuste 6-Parameter-Ausgleichung. Schichtdicke 2σ je Voxel; Kurtosis < 1,6 = Doppelschicht. |
-| LGSX-Werte | 1:1 aus der Cyclone-Projektdatenbank |
+| LGSX-Werte | 1:1 aus der LGSX-Projektdatenbank |
 | Modellvergleich | Exakter Punkt-Dreieck-Abstand; Kennzahlen aus Stichprobe bis 4 Mio. Punkte; grün bis Toleranz, gelb bis 2-fach |
 | Kontrollpunkte „Fläche“ | ΔZ = Median der dichtesten Höhengruppe (Fenster max(2 cm, r/2)) im Suchradius r; < 3 Punkte → „unsicher“ |
 | Kontrollpunkte „Punkt“ | Ist-Lage manuell angeklickt (Fang im 7-px-Umkreis) → ΔX, ΔY, ΔZ, Lage horizontal |
@@ -252,16 +252,15 @@ Diese Punkte sind Annahmen der Entwicklung, keine Normvorgaben:
   - Standortliste mit Koordinaten im Anhang
   - Vergleich mit einer früheren Prüfung derselben Lieferung
   - Einlesen von Kontrollpunkten in anderen Koordinatensystemen
-  - Mehrsprachige Benutzeroberfläche (Englisch / Deutsch)
 
 ---
 
 ## 7. Hinweise für die Weiterentwicklung
 
-- Die Datei ist groß (~540 KB). Abschnitte gezielt über die Überschriften `// ----` suchen statt die ganze Datei zu lesen.
+- Die Datei ist groß (~570 KB). Abschnitte gezielt über die Überschriften `// ----` suchen statt die ganze Datei zu lesen.
 - Änderungen nach jedem Schritt im Browser prüfen: Testserver starten, Testprojekt per `?url=` laden, Konsole auf Fehler prüfen.
-- **Anleitung im Werkzeug** (`<div id="help">`) bei jeder Funktionsänderung mitpflegen.
-- Bei Versionssprüngen `TOOL_VERSION` (Bericht) und die Versionszeile im Kopf der Seitenleiste anpassen. `APP_VERSION` ist die Version des E57-Writers und `CACHE_FORMAT` die des Cache-Formats; beide nur bei echtem Bedarf ändern.
+- **Anleitung im Werkzeug** (`<div id="help">` und `HELP_EN` / `I18N_EN`) bei jeder Funktionsänderung mitpflegen.
+- Bei Versionssprüngen `TOOL_VERSION` (Bericht) sowie die Versionszeile im Kopf der Seitenleiste (DE + `I18N_EN.appSub`) anpassen. `APP_VERSION` ist die Version des E57-Writers und `CACHE_FORMAT` die des Cache-Formats; beide nur bei echtem Bedarf ändern.
 
 ---
 
@@ -269,5 +268,3 @@ Diese Punkte sind Annahmen der Entwicklung, keine Normvorgaben:
 
 Dieses Projekt steht unter der **GNU General Public License v3.0 (GPL-3.0-or-later)** – siehe [`LICENSE`](LICENSE).  
 Die Nutzung erfolgt auf eigene Verantwortung ohne Gewährleistung.
-
-**Markenhinweis:** *Leica*, *Cyclone REGISTER 360* und *LGSX* sind Marken bzw. Formate von Leica Geosystems. Dieses Projekt ist ein unabhängiges Open-Source-Werkzeug und steht in keiner Verbindung zu Leica Geosystems.
