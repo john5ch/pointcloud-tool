@@ -1,0 +1,16 @@
+# Große Projekt- und Binär-Testdaten (nicht versionieren)
+*.e57
+*.lgsx
+*.obj
+*.ifc
+!testdata/ifc_test.ifc
+
+# Referenz-Extrakte und lokale Hilfsordner
+lgsx_extrakt/
+.claude/
+
+# Python / OS
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
